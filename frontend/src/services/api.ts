@@ -1,0 +1,75 @@
+import type {
+    AdministrativeCase,
+    CaseCreate,
+} from "../types/case";
+
+const API_BASE = "/api";
+
+async function request<T>(
+    endpoint: string,
+    options?: RequestInit,
+): Promise<T> {
+
+    const response = await fetch(
+        `${API_BASE}${endpoint}`,
+        options,
+    );
+
+    if (!response.ok) {
+        const error = await response
+            .json()
+            .catch(() => null);
+
+        throw new Error(
+            typeof error?.detail === "string"
+                ? error.detail
+                : `Request failed (${response.status})`
+        );
+    }
+
+    return response.json() as Promise<T>;
+}
+
+export function createCase(
+    data: CaseCreate,
+): Promise<AdministrativeCase> {
+
+    return request<AdministrativeCase>("/cases", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+    });
+}
+
+export function getCases(
+    signal?: AbortSignal,
+): Promise<AdministrativeCase[]> {
+
+    return request<AdministrativeCase[]>("/cases", {
+        signal,
+    });
+}
+
+export function getCase(
+    caseId: string,
+    signal?: AbortSignal,
+): Promise<AdministrativeCase> {
+
+    return request<AdministrativeCase>(
+        `/cases/${encodeURIComponent(caseId)}`,
+        { signal },
+    );
+}
+
+export function analyzeCase(
+    caseId: string,
+): Promise<AdministrativeCase> {
+    return request<AdministrativeCase>(
+        `/cases/${encodeURIComponent(caseId)}/analyze`,
+        {
+            method: "POST",
+        },
+    );
+}

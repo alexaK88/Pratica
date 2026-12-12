@@ -1,0 +1,66 @@
+[
+  {
+    "id": "hospitality-national-police",
+    "title": "Comunicazione di ospitalità in favore di cittadino extracomunitario",
+    "authority": "Polizia di Stato - Questura di Lecce",
+    "url": "https://questure.poliziadistato.it/it/Lecce/articolo/117068e8e6c506f65036203455",
+    "scope": "national",
+    "municipality": null,
+    "procedure": "hospitality",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "The declaration of hospitality is governed by Article 7 of the Italian immigration legislation.",
+      "The obligation concerns persons providing accommodation to non-EU foreign nationals or stateless persons.",
+      "The general reporting deadline is 48 hours.",
+      "The declaration is addressed to the local public security authority."
+    ],
+    "limitations": [
+      "Only the national rules described in the indexed official guidance are included.",
+      "The full webpage could not be retrieved.",
+      "Local instructions published by Questura di Lecce must not be applied to other municipalities.",
+      "Individual applicability must be established before treating the obligation as confirmed."
+    ]
+  },
+  {
+    "id": "hospitality-national-legislation",
+    "title": "Article 7 - D.Lgs. 286/1998, parliamentary documentation",
+    "authority": "Camera dei Deputati",
+    "url": "https://documenti.camera.it/leg15/dossier/testi/ID0012A.htm",
+    "scope": "national",
+    "municipality": null,
+    "procedure": "hospitality",
+    "checked_on": "2026-12-12",
+    "evidence_status": "historical",
+    "facts": [
+      "Article 7 assigns the reporting obligation to the person providing accommodation.",
+      "The declaration includes identification information for the host and guest.",
+      "It includes details of the guest's passport or identification document.",
+      "It identifies the accommodation address and the grounds for the declaration."
+    ],
+    "limitations": [
+      "This is historical parliamentary documentation.",
+      "Consult the current consolidated legislation before treating these details as definitively current."
+    ]
+  },
+  {
+    "id": "hospitality-pavia-authority",
+    "title": "Orari e uffici della Questura di Pavia",
+    "authority": "Polizia di Stato - Questura di Pavia",
+    "url": "https://questure.poliziadistato.it/it/servizio/orari/5730dc9d223cf598846816",
+    "scope": "local",
+    "municipality": "Pavia",
+    "procedure": "hospitality",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "The Questura di Pavia publishes a directory of its offices, including immigration services."
+    ],
+    "limitations": [
+      "The full webpage could not be retrieved.",
+      "The current hospitality declaration submission channel has not been verified.",
+      "Appointment requirements have not been verified.",
+      "The locally accepted form and supporting attachments have not been verified."
+    ]
+  }
+]

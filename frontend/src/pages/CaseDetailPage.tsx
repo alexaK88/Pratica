@@ -1,0 +1,611 @@
+import {useEffect, useState} from "react";
+import {Link, useParams} from "react-router-dom";
+
+import {
+    ArrowLeft,
+    MapPin,
+    Sparkles,
+    LoaderCircle,
+    ClipboardList,
+    CircleAlert,
+    ExternalLink,
+    Circle,
+    CheckCircle2,
+} from "lucide-react";
+
+import {
+    getCase,
+    analyzeCase,
+} from "../services/api";
+
+import type {
+    AdministrativeCase,
+    ProcedureType,
+} from "../types/case";
+
+
+const PROCEDURE_TITLES: Record<ProcedureType, string> = {
+    unknown: "Administrative case",
+    hospitality: "Declaration of hospitality",
+    residence_permit_renewal: "Residence permit renewal",
+    residence_change: "Change of residence",
+};
+
+
+export default function CaseDetailPage() {
+    const {caseId} = useParams<{ caseId: string }>();
+
+    const [item, setItem] =
+        useState<AdministrativeCase | null>(null);
+
+    const [loading, setLoading] = useState(true);
+    const [analyzing, setAnalyzing] = useState(false);
+
+    const [error, setError] = useState("");
+    const [analysisError, setAnalysisError] = useState("");
+
+    useEffect(() => {
+        if (!caseId) {
+            setError("Missing case identifier.");
+            setLoading(false);
+            return;
+        }
+
+        const controller = new AbortController();
+
+        setLoading(true);
+        setError("");
+        setItem(null);
+
+        getCase(caseId, controller.signal)
+            .then(data => {
+                if (!controller.signal.aborted) {
+                    setItem(data);
+                }
+            })
+            .catch(error => {
+                if (!controller.signal.aborted) {
+                    setError(error.message);
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            });
+
+        return () => controller.abort();
+
+    }, [caseId]);
+
+    async function handleAnalyze() {
+        if (!caseId || analyzing) return;
+
+        setAnalyzing(true);
+        setAnalysisError("");
+
+        try {
+            const updated = await analyzeCase(caseId);
+
+            setItem(updated);
+
+        } catch (error) {
+            setAnalysisError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to analyze the procedure."
+            );
+        } finally {
+            setAnalyzing(false);
+        }
+    }
+
+    if (loading) {
+        return (
+            <main className="p-10 flex items-center gap-3">
+                <LoaderCircle className="animate-spin"/>
+                Loading procedure...
+            </main>
+        );
+    }
+
+    if (error || !item) {
+        return (
+            <main className="p-10">
+                <p role="alert" className="text-red-600">
+                    {error || "Procedure not found."}
+                </p>
+
+                <Link to="/cases" className="underline">
+                    Return to procedures
+                </Link>
+            </main>
+        );
+    }
+
+    const completedTasks = item.tasks.filter(
+        task => task.status === "completed"
+    ).length;
+
+    const progress = item.tasks.length
+        ? completedTasks / item.tasks.length * 100
+        : 0;
+
+    return (
+        <main className="max-w-5xl mx-auto px-6 py-10">
+
+            <Link
+                to="/cases"
+                className="flex items-center gap-2
+                           text-sm text-pratica-muted mb-8"
+            >
+                <ArrowLeft size={17}/>
+                My procedures
+            </Link>
+
+            {/* Case header */}
+
+            <div className="flex flex-wrap items-center
+                            justify-between gap-4">
+
+                <h1 className="text-3xl font-semibold">
+                    {PROCEDURE_TITLES[item.procedure]}
+                </h1>
+
+                <span className="rounded-full px-3 py-1
+                                 bg-pratica-primary/10
+                                 text-pratica-primary
+                                 text-sm capitalize">
+                    {item.status.replaceAll("_", " ")}
+                </span>
+
+            </div>
+
+            <div className="flex items-center gap-2 mt-3
+                            text-sm text-pratica-muted">
+                <MapPin size={16}/>
+                {item.municipality}, Italy
+            </div>
+
+            {/* Original situation */}
+
+            <section className="mt-8 bg-white p-6 rounded-xl
+                                border border-pratica-border">
+
+                <h2 className="font-semibold mb-3">
+                    Your situation
+                </h2>
+
+                <p className="text-pratica-muted
+                              leading-relaxed
+                              whitespace-pre-wrap break-words">
+                    {item.situation}
+                </p>
+
+            </section>
+
+            {/* Agent analysis */}
+
+            {item.status === "created" && (
+                <section className="mt-6 bg-white rounded-xl
+                                    border border-pratica-border p-6">
+
+                    <div className="flex items-center gap-3">
+                        <Sparkles
+                            size={24}
+                            className="text-pratica-accent"
+                        />
+
+                        <h2 className="font-semibold">
+                            Your personal administrative agent
+                        </h2>
+                    </div>
+
+                    <p className="mt-3 text-sm text-pratica-muted">
+                        Pratica will identify the relevant
+                        procedure, consult available official
+                        guidance and prepare your roadmap.
+                    </p>
+
+                    <p className="mt-3 text-xs text-pratica-muted">
+                        Your situation will be processed by an
+                        external AI provider. Do not include
+                        sensitive personal information.
+                    </p>
+
+                    <button
+                        onClick={handleAnalyze}
+                        disabled={analyzing}
+                        className="mt-5 flex items-center gap-2
+                                   bg-pratica-primary text-white
+                                   rounded-lg px-5 py-3
+                                   hover:bg-pratica-accent
+                                   disabled:opacity-50"
+                    >
+                        {analyzing
+                            ? <LoaderCircle
+                                size={18}
+                                className="animate-spin"
+                            />
+                            : <Sparkles size={18}/>
+                        }
+
+                        {analyzing
+                            ? "Analyzing your situation..."
+                            : "Analyze my situation"
+                        }
+
+                    </button>
+
+                    {analyzing && (
+                        <p role="status"
+                           className="mt-3 text-sm
+                                      text-pratica-muted">
+                            Identifying the procedure and
+                            consulting administrative evidence.
+                        </p>
+                    )}
+
+                    {analysisError && (
+                        <p role="alert"
+                           className="mt-3 text-sm text-red-600">
+                            {analysisError}
+                        </p>
+                    )}
+
+                </section>
+            )}
+
+            {/* Statistics */}
+
+            <section className="grid grid-cols-2 gap-4 mt-6">
+
+                <div className="bg-white rounded-xl p-5
+                                border border-pratica-border">
+
+                    <p className="text-sm text-pratica-muted">
+                        Tasks completed
+                    </p>
+
+                    <p className="text-3xl font-semibold mt-2">
+                        {completedTasks}/{item.tasks.length}
+                    </p>
+
+                </div>
+
+                <div className="bg-white rounded-xl p-5
+                                border border-pratica-border">
+
+                    <p className="text-sm text-pratica-muted">
+                        Official sources
+                    </p>
+
+                    <p className="text-3xl font-semibold mt-2">
+                        {item.sources.length}
+                    </p>
+
+                </div>
+
+            </section>
+
+            {/* Administrative roadmap */}
+
+            <section className="mt-6 bg-white rounded-xl p-6
+                                border border-pratica-border">
+
+                <h2 className="text-lg font-semibold">
+                    Your administrative roadmap
+                </h2>
+
+                {item.tasks.length > 0 && (
+                    <div className="mt-4">
+
+                        <div className="flex justify-between
+                                        text-xs text-pratica-muted mb-2">
+                            <span>Procedure progress</span>
+                            <span>{Math.round(progress)}%</span>
+                        </div>
+
+                        <div
+                            role="progressbar"
+                            aria-label="Task completion"
+                            aria-valuenow={Math.round(progress)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            className="h-2 rounded-full
+                                       bg-pratica-background
+                                       overflow-hidden"
+                        >
+                            <div
+                                className="h-full bg-pratica-accent
+                                           rounded-full transition-all"
+                                style={{width: `${progress}%`}}
+                            />
+                        </div>
+
+                    </div>
+                )}
+
+                {item.tasks.length === 0 ? (
+
+                    <div className="py-12 flex flex-col
+                                    items-center text-center">
+
+                        <ClipboardList
+                            size={42}
+                            className="text-pratica-accent"
+                        />
+
+                        <p className="mt-4 font-medium">
+                            No tasks generated
+                        </p>
+
+                        <p className="mt-2 text-sm text-pratica-muted">
+                            {item.status === "created"
+                                ? "Analyze your situation to generate a roadmap."
+                                : "A supported roadmap could not be generated for this case."
+                            }
+                        </p>
+
+                    </div>
+
+                ) : (
+
+                    <div className="mt-6 space-y-3">
+
+                        {item.tasks.map(task => (
+
+                            <article
+                                key={task.id}
+                                className="flex gap-4 border
+                                           border-pratica-border
+                                           rounded-lg p-4"
+                            >
+
+                                <div className="pt-1
+                                                text-pratica-accent">
+
+                                    {task.status === "completed"
+                                        ? <CheckCircle2 size={21}/>
+                                        : <Circle size={21}/>
+                                    }
+
+                                </div>
+
+                                <div className="flex-1 min-w-0">
+
+                                    <h3 className="font-medium">
+                                        {task.title}
+                                    </h3>
+
+                                    <p className="text-sm mt-2
+                                                  text-pratica-muted">
+                                        {task.description}
+                                    </p>
+
+                                    <p className="mt-2 text-xs
+                                                  capitalize">
+                                        {task.status.replaceAll("_", " ")}
+                                    </p>
+
+                                    <div className="mt-3 flex
+                                                    flex-wrap gap-3">
+
+                                        {task.source_ids.map(sourceId => {
+                                            const source =
+                                                item.sources.find(
+                                                    source =>
+                                                        source.id === sourceId
+                                                );
+
+                                            if (!source) return null;
+
+                                            return (
+                                                <a
+                                                    key={sourceId}
+                                                    href={source.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex
+                                                               items-center gap-1
+                                                               text-xs
+                                                               text-pratica-accent
+                                                               hover:underline"
+                                                >
+                                                    {source.authority}
+                                                    <ExternalLink size={12}/>
+                                                </a>
+                                            );
+                                        })}
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        ))}
+
+                    </div>
+
+                )}
+
+            </section>
+
+            {/* Clarification questions */}
+
+            {item.clarification_questions.length > 0 && (
+
+                <section className="mt-6 bg-white rounded-xl p-6
+                                    border border-pratica-border">
+
+                    <h2 className="text-lg font-semibold">
+                        Help us understand your situation
+                    </h2>
+
+                    <p className="mt-2 text-sm text-pratica-muted">
+                        Additional information may help determine
+                        which requirements apply to you.
+                    </p>
+
+                    <div className="mt-5 space-y-3">
+
+                        {item.clarification_questions.map(
+                            (question, index) => (
+
+                                <div
+                                    key={index}
+                                    className="flex gap-3 rounded-lg
+                                               bg-pratica-background p-4"
+                                >
+                                    <span className="font-medium
+                                                     text-pratica-accent">
+                                        {index + 1}.
+                                    </span>
+
+                                    <p className="text-sm">
+                                        {question}
+                                    </p>
+                                </div>
+
+                            )
+                        )}
+
+                    </div>
+
+                </section>
+
+            )}
+
+            {/* Unresolved information */}
+
+            {item.analysis_notes.length > 0 && (
+
+                <section className="mt-6 rounded-xl p-6
+                                    bg-amber-50 border
+                                    border-amber-200">
+
+                    <div className="flex items-center gap-2">
+
+                        <CircleAlert
+                            size={21}
+                            className="text-amber-700"
+                        />
+
+                        <h2 className="font-semibold text-amber-900">
+                            Information requiring verification
+                        </h2>
+
+                    </div>
+
+                    <ul className="mt-4 space-y-2 list-disc
+                                   pl-5 text-sm text-amber-900">
+
+                        {item.analysis_notes.map((note, index) => (
+                            <li key={index}>{note}</li>
+                        ))}
+
+                    </ul>
+
+                </section>
+
+            )}
+
+            {/* Official sources */}
+
+            {item.sources.length > 0 && (
+
+                <section className="mt-6 bg-white rounded-xl p-6
+                                    border border-pratica-border">
+
+                    <h2 className="text-lg font-semibold">
+                        Official sources
+                    </h2>
+
+                    <p className="mt-2 text-sm text-pratica-muted">
+                        Curated evidence used during the analysis.
+                    </p>
+
+                    <div className="mt-5 space-y-4">
+
+                        {item.sources.map(source => (
+
+                            <article
+                                key={source.id}
+                                className="border border-pratica-border
+                                           rounded-lg p-4"
+                            >
+
+                                <div className="flex flex-wrap
+                                                justify-between gap-2">
+
+                                    <p className="text-xs font-medium
+                                                  text-pratica-accent">
+                                        {source.authority}
+                                    </p>
+
+                                    <span className="text-xs capitalize
+                                                     text-pratica-muted">
+                                        {source.evidence_status}
+                                    </span>
+
+                                </div>
+
+                                <a
+                                    href={source.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-2
+                                               mt-2 font-medium
+                                               hover:underline"
+                                >
+                                    {source.title}
+
+                                    <ExternalLink
+                                        size={15}
+                                        className="shrink-0"
+                                    />
+                                </a>
+
+                                <p className="mt-2 text-xs
+                                              text-pratica-muted">
+
+                                    {source.jurisdiction}
+
+                                    {source.checked_on &&
+                                        ` · Checked ${source.checked_on}`
+                                    }
+
+                                </p>
+
+                                {source.limitations.length > 0 && (
+
+                                    <ul className="mt-3 text-xs
+                                                   text-pratica-muted
+                                                   list-disc pl-4 space-y-1">
+
+                                        {source.limitations.map(
+                                            (limitation, index) => (
+                                                <li key={index}>
+                                                    {limitation}
+                                                </li>
+                                            )
+                                        )}
+
+                                    </ul>
+
+                                )}
+
+                            </article>
+
+                        ))}
+
+                    </div>
+
+                </section>
+
+            )}
+
+        </main>
+    );
+}
