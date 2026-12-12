@@ -50,6 +50,7 @@ export interface AdministrativeCase {
     updated_at: string;
     clarification_questions: string[];
     analysis_notes: string[];
+    clarification_history: ClarificationAnswer[];
 }
 
 export interface CaseCreate {
@@ -65,9 +66,19 @@ export interface OfficialSource {
     url: string;
     jurisdiction: string;
 
-    retrieved_at: string | null;
+    retrieved_at: string;
     checked_on: string | null;
 
     evidence_status: string;
     limitations: string[];
+}
+
+export interface ClarificationAnswer {
+    question: string;
+    answer: string;
+}
+
+export interface CaseRefine {
+    answers: ClarificationAnswer[];
+    expected_updated_at: string;
 }

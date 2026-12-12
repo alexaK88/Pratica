@@ -9,20 +9,27 @@ import {
     ClipboardList,
     CircleAlert,
     ExternalLink,
-    Circle,
-    CheckCircle2,
 } from "lucide-react";
 
 import {
     getCase,
     analyzeCase,
+    updateTask,
+    refineCase,
 } from "../services/api";
 
 import type {
     AdministrativeCase,
     ProcedureType,
+    AdministrativeTask
 } from "../types/case";
 
+import ClarificationPanel from
+        "../components/cases/ClarificationPanel";
+
+import type { ClarificationAnswer } from "../types/case";
+
+import TaskCard from "../components/cases/TaskCard";
 
 const PROCEDURE_TITLES: Record<ProcedureType, string> = {
     unknown: "Administrative case",
@@ -37,12 +44,20 @@ export default function CaseDetailPage() {
 
     const [item, setItem] =
         useState<AdministrativeCase | null>(null);
+    const [updatingTaskId, setUpdatingTaskId] =
+        useState<string | null>(null);
+
+    const [taskError, setTaskError] = useState("");
 
     const [loading, setLoading] = useState(true);
     const [analyzing, setAnalyzing] = useState(false);
 
     const [error, setError] = useState("");
     const [analysisError, setAnalysisError] = useState("");
+    const [refining, setRefining] = useState(false);
+
+    const [refinementError, setRefinementError] =
+        useState("");
 
     useEffect(() => {
         if (!caseId) {
@@ -97,6 +112,102 @@ export default function CaseDetailPage() {
             );
         } finally {
             setAnalyzing(false);
+        }
+    }
+
+    async function handleTaskToggle(
+        task: AdministrativeTask,
+    ) {
+
+        if (!caseId || refining || updatingTaskId !== null) {
+            return;
+        }
+
+        const nextStatus =
+            task.status === "completed"
+                ? "pending"
+                : "completed";
+
+        setUpdatingTaskId(task.id);
+        setTaskError("");
+
+        try {
+
+            const updated = await updateTask(
+                caseId,
+                task.id,
+                nextStatus,
+            );
+
+            setItem(current =>
+                current?.id === updated.id
+                    ? updated
+                    : current
+            );
+
+        } catch (error) {
+
+            setTaskError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to update the task."
+            );
+
+        } finally {
+
+            setUpdatingTaskId(null);
+
+        }
+    }
+
+    async function handleRefinement(
+        answers: ClarificationAnswer[],
+    ): Promise<boolean> {
+
+        if (
+            !caseId ||
+            !item ||
+            refining ||
+            updatingTaskId !== null
+        ) {
+            return false;
+        }
+
+        setRefining(true);
+        setRefinementError("");
+
+        try {
+
+            const updated = await refineCase(
+                caseId,
+                {
+                    answers,
+                    expected_updated_at: item.updated_at,
+                },
+            );
+
+            setItem(current =>
+                current?.id === updated.id
+                    ? updated
+                    : current
+            );
+
+            return true;
+
+        } catch (error) {
+
+            setRefinementError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to refine the roadmap."
+            );
+
+            return false;
+
+        } finally {
+
+            setRefining(false);
+
         }
     }
 
@@ -326,6 +437,28 @@ export default function CaseDetailPage() {
                     </div>
                 )}
 
+                {item.tasks.length > 0 &&
+                    completedTasks === item.tasks.length && (
+
+                        <div className="
+        mt-5 rounded-xl
+        border border-pratica-border
+        bg-pratica-background p-4
+    ">
+                            <h3 className="font-medium text-pratica-primary">
+                                All roadmap tasks completed
+                            </h3>
+
+                            <p className="mt-2 text-sm text-pratica-muted">
+                                You have completed your current checklist.
+                                Review any outstanding administrative
+                                requirements before submitting your
+                                declaration or application.
+                            </p>
+                        </div>
+
+                    )}
+
                 {item.tasks.length === 0 ? (
 
                     <div className="py-12 flex flex-col
@@ -354,77 +487,30 @@ export default function CaseDetailPage() {
                     <div className="mt-6 space-y-3">
 
                         {item.tasks.map(task => (
-
-                            <article
+                            <TaskCard
                                 key={task.id}
-                                className="flex gap-4 border
-                                           border-pratica-border
-                                           rounded-lg p-4"
-                            >
-
-                                <div className="pt-1
-                                                text-pratica-accent">
-
-                                    {task.status === "completed"
-                                        ? <CheckCircle2 size={21}/>
-                                        : <Circle size={21}/>
-                                    }
-
-                                </div>
-
-                                <div className="flex-1 min-w-0">
-
-                                    <h3 className="font-medium">
-                                        {task.title}
-                                    </h3>
-
-                                    <p className="text-sm mt-2
-                                                  text-pratica-muted">
-                                        {task.description}
-                                    </p>
-
-                                    <p className="mt-2 text-xs
-                                                  capitalize">
-                                        {task.status.replaceAll("_", " ")}
-                                    </p>
-
-                                    <div className="mt-3 flex
-                                                    flex-wrap gap-3">
-
-                                        {task.source_ids.map(sourceId => {
-                                            const source =
-                                                item.sources.find(
-                                                    source =>
-                                                        source.id === sourceId
-                                                );
-
-                                            if (!source) return null;
-
-                                            return (
-                                                <a
-                                                    key={sourceId}
-                                                    href={source.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex
-                                                               items-center gap-1
-                                                               text-xs
-                                                               text-pratica-accent
-                                                               hover:underline"
-                                                >
-                                                    {source.authority}
-                                                    <ExternalLink size={12}/>
-                                                </a>
-                                            );
-                                        })}
-
-                                    </div>
-
-                                </div>
-
-                            </article>
-
+                                task={task}
+                                sources={item.sources}
+                                loading={updatingTaskId === task.id}
+                                disabled={
+                                refining ||
+                                    updatingTaskId !== null ||
+                                    item.status === "created" ||
+                                    item.status === "ready_for_submission" ||
+                                    item.status === "completed"
+                                }
+                                onToggle={() => handleTaskToggle(task)}
+                            />
                         ))}
+
+                        {taskError && (
+                            <p
+                                role="alert"
+                                className="mt-4 text-sm text-red-600"
+                            >
+                                {taskError}
+                            </p>
+                        )}
 
                     </div>
 
@@ -434,46 +520,19 @@ export default function CaseDetailPage() {
 
             {/* Clarification questions */}
 
-            {item.clarification_questions.length > 0 && (
+            {(
+                item.clarification_questions.length > 0 ||
+                item.clarification_history.length > 0
+            ) && (
 
-                <section className="mt-6 bg-white rounded-xl p-6
-                                    border border-pratica-border">
-
-                    <h2 className="text-lg font-semibold">
-                        Help us understand your situation
-                    </h2>
-
-                    <p className="mt-2 text-sm text-pratica-muted">
-                        Additional information may help determine
-                        which requirements apply to you.
-                    </p>
-
-                    <div className="mt-5 space-y-3">
-
-                        {item.clarification_questions.map(
-                            (question, index) => (
-
-                                <div
-                                    key={index}
-                                    className="flex gap-3 rounded-lg
-                                               bg-pratica-background p-4"
-                                >
-                                    <span className="font-medium
-                                                     text-pratica-accent">
-                                        {index + 1}.
-                                    </span>
-
-                                    <p className="text-sm">
-                                        {question}
-                                    </p>
-                                </div>
-
-                            )
-                        )}
-
-                    </div>
-
-                </section>
+                <ClarificationPanel
+                    key={item.id}
+                    item={item}
+                    loading={refining}
+                    disabled={updatingTaskId !== null}
+                    error={refinementError}
+                    onSubmit={handleRefinement}
+                />
 
             )}
 

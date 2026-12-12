@@ -1,7 +1,10 @@
 import type {
     AdministrativeCase,
     CaseCreate,
+    TaskStatus
 } from "../types/case";
+
+import type { CaseRefine } from "../types/case";
 
 const API_BASE = "/api";
 
@@ -70,6 +73,43 @@ export function analyzeCase(
         `/cases/${encodeURIComponent(caseId)}/analyze`,
         {
             method: "POST",
+        },
+    );
+}
+
+export function updateTask(
+    caseId: string,
+    taskId: string,
+    status: TaskStatus,
+): Promise<AdministrativeCase> {
+
+    return request<AdministrativeCase>(
+        `/cases/${encodeURIComponent(caseId)}/tasks/${encodeURIComponent(taskId)}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                status,
+            }),
+        },
+    );
+}
+
+export function refineCase(
+    caseId: string,
+    data: CaseRefine,
+): Promise<AdministrativeCase> {
+
+    return request<AdministrativeCase>(
+        `/cases/${encodeURIComponent(caseId)}/refine`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
         },
     );
 }
