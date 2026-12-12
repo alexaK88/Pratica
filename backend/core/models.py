@@ -2,7 +2,9 @@ from datetime import date, datetime, timezone
 from enum import StrEnum
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, HttpUrl
+from backend.core.document_models import DocumentReport
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 
 class ProcedureType(StrEnum):
@@ -60,6 +62,30 @@ class CaseCreate(BaseModel):
     municipality: str = Field(min_length=1, max_length=100)
     language: str = "en"
 
+class ClarificationAnswer(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+    )
+
+    question: str = Field(
+        min_length=1,
+        max_length=300,
+    )
+
+    answer: str = Field(
+        min_length=1,
+        max_length=1000,
+    )
+
+
+class CaseRefine(BaseModel):
+    answers: list[ClarificationAnswer] = Field(
+        min_length=1,
+        max_length=4,
+    )
+
+    expected_updated_at: datetime
 
 class AdministrativeCase(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid4()))
@@ -89,3 +115,14 @@ class AdministrativeCase(BaseModel):
     analysis_notes: list[str] = Field(
         default_factory=list
     )
+
+    clarification_history: list[ClarificationAnswer] = Field(
+        default_factory=list
+    )
+
+    documents: list[DocumentReport] = Field(
+        default_factory=list
+    )
+
+class TaskUpdate(BaseModel):
+    status: TaskStatus

@@ -25,6 +25,14 @@ from backend.agents.tools import (
 
 from backend.services.workflow_service import (
     TASK_CATALOGUE,
+    PROCEDURE_TASKS,
+    supports_workflow
+)
+
+from backend.agents.prompts import REFINEMENT_PROMPT
+
+from backend.services.knowledge_service import (
+    knowledge_service,
 )
 
 
@@ -64,8 +72,7 @@ class PraticaAgent:
 
             if (
                 not knowledge.supported
-                or knowledge.procedure
-                != ProcedureType.HOSPITALITY
+                or not supports_workflow(knowledge.procedure)
             ):
                 return knowledge, None
 
@@ -150,6 +157,7 @@ class PraticaAgent:
         client: genai.Client,
         user_context: dict,
         knowledge: ProcedureKnowledge,
+        system_instruction: str = PLANNING_PROMPT
     ) -> AgentPlan:
 
         planning_context = {
@@ -160,8 +168,8 @@ class PraticaAgent:
             ),
 
             "available_tasks": {
-                key.value: value
-                for key, value in TASK_CATALOGUE.items()
+                key.value: TASK_CATALOGUE[key]
+                for key in PROCEDURE_TASKS[knowledge.procedure]
             },
         }
 
@@ -174,7 +182,7 @@ class PraticaAgent:
             ),
 
             config=types.GenerateContentConfig(
-                system_instruction=PLANNING_PROMPT,
+                system_instruction=system_instruction,
 
                 response_mime_type="application/json",
 
@@ -202,6 +210,69 @@ class PraticaAgent:
         )
 
         return plan
+
+    def refine(
+        self,
+        case: AdministrativeCase,
+    ) -> tuple[ProcedureKnowledge, AgentPlan]:
+
+        if not settings.gemini_api_key:
+            raise RuntimeError(
+                "Gemini API key is not configured."
+            )
+
+        knowledge = knowledge_service.get_knowledge(
+            procedure=case.procedure,
+            municipality=case.municipality,
+        )
+
+        if (
+            not knowledge.supported
+            or not supports_workflow(knowledge.procedure)
+        ):
+            raise ValueError(
+                "This procedure cannot currently be refined."
+            )
+
+        user_context = {
+            "situation": case.situation,
+            "municipality": case.municipality,
+            "language": case.language,
+            "procedure": case.procedure.value,
+
+            "clarification_history": [
+                item.model_dump(mode="json")
+                for item in case.clarification_history
+            ],
+
+            "outstanding_questions": (
+                case.clarification_questions
+            ),
+
+            "existing_tasks": [
+                {
+                    "title": task.title,
+                    "status": task.status.value,
+                }
+                for task in case.tasks
+            ],
+        }
+
+        with genai.Client(
+            api_key=settings.gemini_api_key,
+            http_options=types.HttpOptions(
+                timeout=60_000,
+            ),
+        ) as client:
+
+            plan = self._generate_plan(
+                client=client,
+                user_context=user_context,
+                knowledge=knowledge,
+                system_instruction=REFINEMENT_PROMPT,
+            )
+
+        return knowledge, plan
 
 
 pratica_agent = PraticaAgent()

@@ -104,6 +104,23 @@ class KnowledgeService:
                 "Is an appointment necessary?"
             ])
 
+        elif procedure == ProcedureType.RESIDENCE_PERMIT_RENEWAL:
+            unresolved_questions.extend([
+                "What type of residence permit does the user hold?",
+                "When does the existing permit expire?",
+                "Which renewal requirements apply to this permit category?",
+                "What are the current local appointment arrangements?",
+            ])
+
+        elif procedure == ProcedureType.RESIDENCE_CHANGE:
+            unresolved_questions.extend([
+                "Is the user already registered in ANPR?",
+                "Is this a change of residence or first-time registration?",
+                "What is the user's housing arrangement?",
+                "Which supporting documents apply?",
+                "Which submission channel is currently appropriate?",
+            ])
+
         return ProcedureKnowledge(
             procedure=procedure,
             municipality=municipality.strip(),

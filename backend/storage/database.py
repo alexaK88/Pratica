@@ -3,6 +3,7 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+from collections.abc import Callable
 
 from backend.core.models import AdministrativeCase
 
@@ -81,3 +82,55 @@ def list_cases() -> list[AdministrativeCase]:
         key=lambda case: case.updated_at,
         reverse=True,
     )
+
+def update_case(
+    case_id: str,
+    updater: Callable[
+        [AdministrativeCase],
+        AdministrativeCase,
+    ],
+) -> AdministrativeCase | None:
+
+    with closing(sqlite3.connect(DB_PATH)) as connection:
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+
+            row = connection.execute(
+                "SELECT payload FROM cases WHERE id = ?",
+                (case_id,),
+            ).fetchone()
+
+            if row is None:
+                connection.rollback()
+                return None
+
+            case = AdministrativeCase.model_validate_json(
+                row[0]
+            )
+
+            updated_case = updater(case)
+
+            updated_case.updated_at = datetime.now(
+                timezone.utc
+            )
+
+            connection.execute(
+                """
+                UPDATE cases
+                SET payload = ?
+                WHERE id = ?
+                """,
+                (
+                    updated_case.model_dump_json(),
+                    case_id,
+                ),
+            )
+
+            connection.commit()
+
+            return updated_case
+
+        except Exception:
+            connection.rollback()
+            raise

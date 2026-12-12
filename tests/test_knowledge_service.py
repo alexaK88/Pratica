@@ -48,7 +48,7 @@ def test_municipality_case_insensitive():
 def test_unsupported_procedure():
 
     result = knowledge_service.get_knowledge(
-        procedure=ProcedureType.RESIDENCE_CHANGE,
+        procedure=ProcedureType.UNKNOWN,
         municipality="Pavia",
     )
 

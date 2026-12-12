@@ -113,3 +113,23 @@ export function refineCase(
         },
     );
 }
+
+export function analyzeDocument(
+    caseId: string,
+    file: File,
+    consent: boolean,
+): Promise<AdministrativeCase> {
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("consent", String(consent));
+
+    return request<AdministrativeCase>(
+        `/cases/${encodeURIComponent(caseId)}/documents`,
+        {
+            method: "POST",
+            body: formData,
+        },
+    );
+}

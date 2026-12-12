@@ -31,6 +31,11 @@ import type { ClarificationAnswer } from "../types/case";
 
 import TaskCard from "../components/cases/TaskCard";
 
+import DocumentPanel from
+        "../components/cases/DocumentPanel";
+
+import { analyzeDocument } from "../services/api";
+
 const PROCEDURE_TITLES: Record<ProcedureType, string> = {
     unknown: "Administrative case",
     hospitality: "Declaration of hospitality",
@@ -57,6 +62,11 @@ export default function CaseDetailPage() {
     const [refining, setRefining] = useState(false);
 
     const [refinementError, setRefinementError] =
+        useState("");
+    const [documentAnalyzing, setDocumentAnalyzing] =
+        useState(false);
+
+    const [documentError, setDocumentError] =
         useState("");
 
     useEffect(() => {
@@ -156,6 +166,57 @@ export default function CaseDetailPage() {
         } finally {
 
             setUpdatingTaskId(null);
+
+        }
+    }
+
+    async function handleDocumentAnalysis(
+        file: File,
+        consent: boolean,
+    ): Promise<boolean> {
+
+        if (
+            !caseId ||
+            documentAnalyzing ||
+            refining ||
+            updatingTaskId !== null ||
+            analyzing
+        ) {
+            return false;
+        }
+
+        setDocumentAnalyzing(true);
+        setDocumentError("");
+
+        try {
+
+            const updated = await analyzeDocument(
+                caseId,
+                file,
+                consent,
+            );
+
+            setItem(current =>
+                current?.id === updated.id
+                    ? updated
+                    : current
+            );
+
+            return true;
+
+        } catch (error) {
+
+            setDocumentError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to analyze the document."
+            );
+
+            return false;
+
+        } finally {
+
+            setDocumentAnalyzing(false);
 
         }
     }
@@ -493,6 +554,7 @@ export default function CaseDetailPage() {
                                 sources={item.sources}
                                 loading={updatingTaskId === task.id}
                                 disabled={
+                                documentAnalyzing ||
                                 refining ||
                                     updatingTaskId !== null ||
                                     item.status === "created" ||
@@ -529,7 +591,7 @@ export default function CaseDetailPage() {
                     key={item.id}
                     item={item}
                     loading={refining}
-                    disabled={updatingTaskId !== null}
+                    disabled={updatingTaskId !== null || documentAnalyzing}
                     error={refinementError}
                     onSubmit={handleRefinement}
                 />
@@ -567,6 +629,29 @@ export default function CaseDetailPage() {
                     </ul>
 
                 </section>
+
+            )}
+
+            {(
+                item.status === "needs_review" ||
+                item.status === "in_progress" ||
+                item.documents.length > 0
+            ) && (
+
+                <DocumentPanel
+                    key={item.id}
+                    documents={item.documents}
+                    loading={documentAnalyzing}
+                    disabled={
+                        refining ||
+                        analyzing ||
+                        updatingTaskId !== null ||
+                        item.status === "completed" ||
+                        item.status === "ready_for_submission"
+                    }
+                    error={documentError}
+                    onAnalyze={handleDocumentAnalysis}
+                />
 
             )}
 
@@ -668,3 +753,4 @@ export default function CaseDetailPage() {
         </main>
     );
 }
+

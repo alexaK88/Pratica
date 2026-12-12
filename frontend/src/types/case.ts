@@ -1,3 +1,5 @@
+import type { DocumentReport } from "./document";
+
 export type ProcedureType =
     | "unknown"
     | "hospitality"
@@ -51,6 +53,7 @@ export interface AdministrativeCase {
     clarification_questions: string[];
     analysis_notes: string[];
     clarification_history: ClarificationAnswer[];
+    documents: DocumentReport[];
 }
 
 export interface CaseCreate {
