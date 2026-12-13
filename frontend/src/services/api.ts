@@ -4,7 +4,10 @@ import type {
     TaskStatus
 } from "../types/case";
 
-import type { CaseRefine } from "../types/case";
+import type { CaseRefine, ProcedureType } from "../types/case";
+import type {
+    SourceDiscoveryResult,
+} from "../types/discovery";
 
 const API_BASE = "/api";
 
@@ -130,6 +133,25 @@ export function analyzeDocument(
         {
             method: "POST",
             body: formData,
+        },
+    );
+}
+
+export function discoverSources(
+    procedure: ProcedureType,
+    municipality: string,
+    signal?: AbortSignal,
+): Promise<SourceDiscoveryResult[]> {
+
+    const params = new URLSearchParams({
+        municipality,
+    });
+
+    return request<SourceDiscoveryResult[]>(
+        `/knowledge/${encodeURIComponent(procedure)}/discover?${params}`,
+        {
+            method: "GET",
+            signal,
         },
     );
 }

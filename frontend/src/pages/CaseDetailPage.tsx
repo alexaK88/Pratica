@@ -42,7 +42,7 @@ const PROCEDURE_TITLES: Record<ProcedureType, string> = {
     residence_permit_renewal: "Residence permit renewal",
     residence_change: "Change of residence",
 };
-
+import SourceDiscoveryPanel from "../components/cases/SourceDiscoveryPanel";
 
 export default function CaseDetailPage() {
     const {caseId} = useParams<{ caseId: string }>();
@@ -459,6 +459,18 @@ export default function CaseDetailPage() {
                 </div>
 
             </section>
+
+            {item.status !== "created" &&
+                item.procedure !== "unknown" && (
+
+                    <SourceDiscoveryPanel
+                        key={`${item.id}:${item.procedure}:${item.municipality}`}
+                        procedure={item.procedure}
+                        municipality={item.municipality}
+                        sources={item.sources}
+                    />
+
+                )}
 
             {/* Administrative roadmap */}
 

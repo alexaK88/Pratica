@@ -32,6 +32,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+from backend.connect.router import install_connect
+install_connect(app)  # Pratica Connect
+
+from backend.core.demo_middleware import install_demo_protection
+install_demo_protection(app)
+
 
 app.include_router(
     cases_router,
