@@ -1,87 +1,105 @@
-# Pratica Learn — v2.4.0
+# Pratica
 
-**Latest release:** [LEARN_UPGRADE.md](LEARN_UPGRADE.md) documents the contextual learning layer, Quick/Guided/Learn modes, optional AI translations, release identification, installation and test results. All Journey and Autopilot features are retained.
+**Less paperwork. More life.**
 
-# Pratica Journey release
+Pratica is a mobile-first, AI-powered administrative navigation platform. It helps people in Italy turn confusing paperwork into a practical route, prepare documents, find relevant local services and learn how public administration works. Instead of asking users to manage a conversation, it maintains a persistent, adaptive workspace.
 
-See [JOURNEY_UPGRADE.md](JOURNEY_UPGRADE.md) for the latest camera-first intake, dependency-aware errands planner, home-screen metadata, tests and limitations. The complete Autopilot and Route Engine functionality is retained.
+**Hackathon prototype · v2.6.0 Visual · synthetic data only**
 
-# Pratica Autopilot release
+## Why Pratica?
 
-See [AUTOPILOT_UPGRADE.md](AUTOPILOT_UPGRADE.md) for the latest installation, demo walkthrough, architecture and verified limitations. This cumulative release adds batch AI document preparation, reviewed reusable facts, shared inference gateway and downloadable draft packages.
+A student renewing a residence permit may have to coordinate housing evidence, university documents, official instructions, printing, postal services and human assistance. These needs cross institutional boundaries. Pratica brings them into a single actionable workflow, distinguishing known facts from unresolved requirements.
 
-> **Latest release:** See [Route Engine upgrade](COMPILER_UPGRADE.md) for the new dependency engine, scenario comparison, linked cases and AI evidence matching.
+## Try it
 
-# Pratica — less paperwork, more life
+1. Select **Renew my residence permit**, **Declare hospitality**, or **Register or change my address**. Add a municipality if known. A starter route appears without an AI request.
+2. Refine the route with short answers; inspect blockers, parallel actions and alternative preparation pathways.
+3. In the case workspace, use Autopilot to upload `demo/01-synthetic-student-record.pdf` and `demo/02-synthetic-document-request.pdf` together. Review proposed facts, evidence matches and actions before applying them.
+4. Open Documents to prepare `demo/03-synthetic-blank-form.pdf` (fillable PDF). Or open **Visual Copilot** from the homepage with `demo/04-synthetic-paper-form.pdf` (paper-style form). Review field locations, roles and values; export a marked draft.
+5. Explore Places for relevant service candidates, official directories, directions and preparation errands. Use Learn for contextual explanations or the standalone glossary.
+6. In Get help, explore relevant assistance and export selected context. The demonstration reviewer workflow lets two isolated browser sessions exchange a consent-controlled case snapshot and response.
 
-Pratica is a mobile-first administrative navigation prototype for Italy. It starts with a goal rather than a chat prompt, provides an immediate route, and progressively adapts the route from optional answers and user-reviewed document evidence. It connects a personal workspace to local resources and a consent-controlled reviewer workflow.
+All documents in `demo/` are fictional. Never use real identity documents in this prototype.
 
-## Run the upgraded app
+## Key capabilities
 
-This is the **complete source tree**, not an add-on installer. The React homepage is replaced, and the previous standalone Navigator and Connect pages redirect to the unified application when a production frontend is available. The original APIs and legacy cases are retained. The root npm scripts now forward to the real `frontend/` project.
+| Component | Purpose |
+| --- | --- |
+| Navigator & Route Engine | Immediate curated routes, deterministic dependency graph, blocker detection, scenario comparison and linked procedures |
+| Autopilot | Single-request batch interpretation, candidate facts, conflicts and evidence matches; consolidated review |
+| Information wallet | Session-scoped confirmed facts with provenance and explicit reuse |
+| Visual Copilot | Multimodal candidate field localization and interactive overlays on blank forms; deterministic PDF export |
+| Journey | Procedure-aware local service discovery and dependency-aware errand ordering |
+| Connect | Directory links, case handover and demo consultation lifecycle with revocable access |
+| Learn | Contextual explanations, glossary and optional AI translation |
+| Life | Life-event guidance and read-only previews of accommodation changes across existing cases |
 
-Use the existing project environment and dependencies, or unzip this folder separately:
+## Architecture
+
+```mermaid
+flowchart TD
+  A[React mobile-first workspace] --> B[FastAPI and signed demo sessions]
+  B --> C[Gemini gateway]
+  B --> D[Deterministic route engine]
+  B --> E[Local services and journey planner]
+  C --> F[Validated candidate facts, evidence and field locations]
+  F --> G[User review]
+  G --> D
+  D --> H[SQLite case state and wallet]
+  D --> I[PDF drafts, preparation package and calendar export]
+  E --> J[Official directories, Geoapify and map links]
+  B --> K[Consent-controlled reviewer workspace]
+```
+
+Gemini interprets documents and produces structured candidate outputs. Python validates the schemas and resolves the preparation graph, review status, form coordinates, and exports. The user approves consequential state updates and sharing. No government submission, automatic professional contact or electronic signature is performed.
+
+## Local setup
+
+Prerequisites: Python 3.12+, `uv`, Node.js compatible with the locked frontend dependencies (Node 22 is the Docker base). The archived Python lock was configured on Intel macOS; verify the locked Linux install before hosting.
 
 ```bash
-# Run from the upgraded repository root.
 uv sync --locked
 npm --prefix frontend ci
 npm --prefix frontend run build
 uv run python -m pytest -q
+```
+
+Copy `.env.example` to `.env` only if you do not already have a local configuration. Generate a secret once:
+
+```bash
+uv run python -c 'import secrets; print(secrets.token_hex(32))'
+```
+
+Set `DEMO_MODE=true`, `DEMO_SECURE_COOKIE=false` for local HTTP, and put the generated secret in `DEMO_SESSION_SECRET`. Set `GEMINI_API_KEY` and your available `GEMINI_MODEL` for live AI; `GEOAPIFY_API_KEY` is optional. No keys are needed for curated routes, explanations, or manual form drafting. Never commit secrets.
+
+```bash
 uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Before launching, create `.env` from `.env.example` or privately reuse the local configuration from your old repository. Generate a fresh signing secret with `uv run python -c 'import secrets; print(secrets.token_hex(32))'`. Set `DEMO_MODE=true` and `DEMO_SECURE_COOKIE=false` for local HTTP. The initial solution, deterministic route updates, PDF form filling, and reviewer workflow do not need a Gemini key. To use AI document analysis and personalized correspondence, configure `GEMINI_API_KEY` and the working `GEMINI_MODEL` from your local environment. `GEOAPIFY_API_KEY` is optional; no API key is sent to the frontend.
-
-Open **http://127.0.0.1:8000/**. Do not start the old static portal directly. If you rebuild the frontend while the backend is running, restart the backend to ensure the SPA routes are registered. For frontend development run `npm --prefix frontend run dev` in another terminal and open the URL shown by Vite. Its `/api` proxy forwards to 127.0.0.1:8000.
+Open http://127.0.0.1:8000. For development, run `npm --prefix frontend run dev` in a second terminal and open its reported URL. Rebuild before serving the production frontend. `/api/health` should identify `visual-20261213.1` and a non-null `frontend_build` for a production bundle.
 
 ### Docker
 
 ```bash
-docker build -t pratica:upgraded .
-docker run --rm --env-file .env -e DEMO_SECURE_COOKIE=false -p 127.0.0.1:8080:8000 pratica:upgraded
+docker build -t pratica:visual .
+docker run --rm --env-file .env -e DEMO_SECURE_COOKIE=false -p 127.0.0.1:8080:8000 pratica:visual
 ```
 
-Open `http://127.0.0.1:8080/`. On hosted HTTPS use `DEMO_SECURE_COOKIE=true`, a strong new session secret, one worker, and an isolated synthetic database. The old Docker image does not contain this upgrade; rebuild it. On free ephemeral hosting, case data and consultations may disappear when the instance restarts.
+For hosted HTTPS, use `DEMO_SECURE_COOKIE=true`, a separate strong session secret, one worker and a clean synthetic database. Set server-side inference budgets and optional shared demo access password. Verify provider-side API limits too. Free Render hosting is ephemeral and may cold-start; SQLite changes disappear on restart. Do not treat this configuration as production.
 
-### Upgrade the existing repository without losing configuration
+## Engineering validation
 
-Stop the server and back up your working directory and local databases. From the existing project root, copy the new source files (no `--delete`), then rebuild the frontend and restart. The returned archive does not contain `.env`, databases, virtual environments, node_modules, Git history or compiled artifacts. If starting a separate copy, its database will be empty. Do not copy production/private records into the demo.
+- 95 backend tests passed on the final source in a compatible Python 3.13 environment using archived pure-Python SDK modules; AI and geocoding tests use mocks. The original locked Python 3.12 environment still requires a local test.
+- Prior development validation: strict TypeScript checking, Chromium component interaction at 320, 390 and 1280 px through a test bridge, PDF coordinate inspection and four route-optimizer tests.
+- The initial route and standard educational content require zero LLM calls. A batch intake uses one structured Gemini call for up to three documents; visual form inspection uses one call, and export uses none. The shared gateway bounds concurrent model operations to two.
+- Native Vite build, Linux container build, live Gemini/Geoapify calls and physical phone use must be independently verified. No user time-saving benchmark or legal accuracy study has been completed.
 
-## What the user can do
-
-- Start residence permit renewal, hospitality, or residence registration/change without a free-text prompt; the municipality is optional for the first route.
-- See a concrete next action, official links and time-sensitive uncertainty immediately. Short selectable answers update the route, and a user-reported completion or document checkbox is persisted.
-- Get service recommendations for the active procedure: relevant offices, official directories, photocopying, postal services, or human assistance. Starter named entries are available for Pavia and Turin; other cities have contextual map searches. Optional Geoapify queries provide mapped candidates for supported categories, with explicit opt-in for approximate GPS proximity. Candidate proximity does not establish jurisdiction, opening hours, appointment availability, provider qualification or Sportello Amico eligibility.
-- Inspect and fill blank PDF AcroForm text widgets, reuse the confirmed municipality for exact matching labels, and download an editable PDF draft. Scanned/flat PDFs, XFA, signatures and non-text widgets are not automatically filled. The original PDF is not stored by the application. This is not a general PDF sanitizer or an official submission service.
-- Analyze a blank/synthetic PDF with Gemini. Document requests are extracted as proposed actions with a page and evidence snippet. The user must verify against the original to add the action to the route. Quoted dates are not interpreted as legal deadlines.
-- Obtain an immediate editable Italian enquiry template; optionally personalize it with Gemini. Copy/download it, or use the official contact route. Nothing is sent automatically.
-- Request a demonstration review, choose the snapshot to share, create a one-time invitation, and open the Reviewer workspace in a separate browser. Accept, decline, review, and revoke. For real lawyers/consultants, use the directory/search and user-controlled handover download; there are no enrolled or verified professionals on the platform yet.
-
-## Implementation
-
-```text
-frontend/src/pages/HomePage.tsx           Goal-first entry point
-frontend/src/pages/NavigatorPage.tsx      Unified personal workspace
-frontend/src/pages/ProfessionalPage.tsx   Reviewer workspace
-frontend/src/components/navigator/       AcroForm preparation
-backend/navigator/plans.py                Curated route builder
-backend/navigator/workspace.py            Session-owned state and recalculation
-backend/navigator/forms.py                PDF widget inspection and fill
-backend/connect/                          Directory, mapping, consultation store
-backend/agents/                           Existing Gemini document/correspondence/planning agents
-backend/storage/database.py               SQLite case ownership and atomic updates
-```
-
-Navigator data is a backwards-compatible optional `navigator_profile` embedded in existing case JSON. Mutations check the case version and session owner. The route and associated case tasks are recalculated together. Unchanged steps retain review status; changed steps and municipality-dependent preparation are invalidated conservatively. Document actions are unverified until explicitly reviewed by the user and never become official legal claims. Existing legacy cases keep their original workspace. The old generic task/refinement APIs cannot silently overwrite a Navigator route.
-
-## Validation performed in the development sandbox
-
-- 55 backend tests passed using the available Python 3.13 environment and compatible installed libraries, with pure-Python Gemini SDK sources from the original archive. No live Gemini calls were made.
-- TypeScript type check passed using the available TypeScript 5.8 compiler against the archived frontend packages.
-- An alternate Webpack preview bundle compiled from the actual React source. Browser testing used Chromium with a test-only MemoryRouter and a fetch bridge to the actual FastAPI TestClient (normal navigation is blocked in the sandbox). At 320, 390 and 1280 px, the tested screens had no horizontal overflow. Tested goal selection, progressive answers, persisted remount, document availability, legal-help recommendations, invitation, acceptance, professional review, revocation. Screenshots are from that test preview.
-- The real Vite production build and Docker image were not executed here: the archived frontend native binaries are macOS-specific, and the sandbox cannot fetch Linux binaries. Run the normal Vite build on your machine before deployment. Live Geoapify, live Gemini output, physical iOS/Android devices, and deployment remain to be verified.
+See `VISUAL_UPGRADE.md` for current implementation details and the other upgrade notes for individual subsystems.
 
 ## Safety and scope
 
-Synthetic information and blank documents only. The session-based demonstration is not production identity management, a licensed legal service, a verified provider network, or a government integration. Administrative rules are limited curated starter guidance and local directories; users must verify current applicability and instructions. The application does not guarantee submission readiness, document acceptance, deadline calculations, or a nearest competent office. Real personal documents require production-grade security, consent, retention controls, authentication, and regulatory review. Never commit `.env` or private databases. The free hosting filesystem is not durable; inference budgets are in memory. An optional demo password and HTTPS are recommended for controlled external access. Request size checks are not complete infrastructure abuse protection.
+Pratica is not a legal service, a verified professional marketplace, or an official government submission channel. It covers three curated procedures; other life events offer limited orientation. Source references do not establish current applicability, legal completeness, document acceptance or jurisdiction. Visual Copilot is limited to single-page non-fillable PDFs or JPEG images and produces approximate, Latin-1 text review drafts. Nearby offices are candidates, not verified competent offices. Demo reviewer profiles are fictional. The wallet is not encrypted at rest; sessions and budgets are demo-grade. Use synthetic data only.
+
+## Roadmap and impact
+
+Our proposed first users are international students, with universities and relocation organizations as potential distribution partners. We aim to measure time to first useful action, repeated data entry, preparation time, unnecessary visits and users' understanding of the process. Next steps are reviewed rule expansion, production identity and retention controls, accessibility and field validation with real institutions and qualified advisers. Institutional licensing is a business hypothesis, not existing revenue.
