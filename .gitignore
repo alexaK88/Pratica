@@ -25,3 +25,14 @@ data/*.db-*
 
 # macOS
 .DS_Store
+# Pratica local state and source backup
+/.pratica-safeguards-backup/
+/data/*.db*
+/data/*.sqlite*
+.env
+.env.*
+!.env.example
+
+# Pratica Connect local state
+/data/connect.sqlite3*
+/backend/main.py.pre-connect.bak

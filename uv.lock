@@ -7,6 +7,9 @@ resolution-markers = [
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy'",
     "python_full_version < '3.14'",
 ]
+required-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'darwin'",
+]
 
 [[package]]
 name = "annotated-doc"
@@ -601,6 +604,15 @@ wheels = [
 ]
 
 [[package]]
+name = "itsdangerous"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9c/cb/8ac0172223afbccb63986cc25049b154ecfb5e85932587206f42317be31d/itsdangerous-2.2.0.tar.gz", hash = "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173", size = 54410, upload-time = "2024-04-16T21:28:15.614Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl", hash = "sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef", size = 16234, upload-time = "2024-04-16T21:28:14.499Z" },
+]
+
+[[package]]
 name = "jiter"
 version = "0.19.0"
 source = { registry = "https://pypi.org/simple" }
@@ -753,9 +765,11 @@ dependencies = [
     { name = "fastapi" },
     { name = "google-genai" },
     { name = "httpx" },
+    { name = "itsdangerous" },
     { name = "openai" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "pymupdf-lite" },
     { name = "python-multipart" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -772,9 +786,11 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.168.0" },
     { name = "google-genai", specifier = ">=3.9.0" },
     { name = "httpx", specifier = ">=0.29.0" },
+    { name = "itsdangerous", specifier = ">=2.2.0" },
     { name = "openai", specifier = ">=3.68.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "pymupdf-lite", specifier = ">=2.2" },
     { name = "python-multipart", specifier = ">=0.0.34" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.56.0" },
 ]
@@ -962,6 +978,25 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+]
+
+[[package]]
+name = "pymupdf-lite"
+version = "2.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/ce/bd7ae61e8226400314d489804ab0e71854cd018ab0f7d24e5cb841ba1c52/pymupdf_lite-2.2.tar.gz", hash = "sha256:57cd4615f5b8ff487f660066f24475dc595db41ce76aaae5130488276f342f65", size = 88978080, upload-time = "2026-11-25T23:20:57.906Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7b/64/764ed9dee53e31510da5d9709a5fcbfa08ef0af00d515a4877a09594eacd/pymupdf_lite-2.2-cp311-abi3-macosx_10_15_x86_64.whl", hash = "sha256:224568270e5dc1af18ebe2df4979b84d32ad69206cc5e77e0cbbc541962e7b71", size = 24763445, upload-time = "2026-11-25T23:20:02.123Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/75/cc58fd3c461b7baf91fa98efd85850323acc191fde56532035ebd97dff5f/pymupdf_lite-2.2-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:98ff5883d5c52e4d81056201a5377624da04c85958e7f2d3e78534df2a1959cb", size = 24082874, upload-time = "2026-11-25T23:20:05.687Z" },
+    { url = "https://files.pythonhosted.org/packages/08/4b/f20847bd6d44e0427057fb68cc1b3d1456500c279bddf522c8f0bbd3cdfc/pymupdf_lite-2.2-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:4b3d385768746d44f3f9be3c28efb920753618d94e9e9356ab9b4893d77e2b89", size = 25203272, upload-time = "2026-11-25T23:20:08.895Z" },
+    { url = "https://files.pythonhosted.org/packages/99/ba/f1fe61e08cb3bb574006158755a9160b0c06fa4a517fe3fd5f47ee4bb978/pymupdf_lite-2.2-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:0e75d9e44783b3f1e368b7934241618159268cb9fc4d2c9c25de776e3b92667e", size = 25876940, upload-time = "2026-11-25T23:20:11.953Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/7c/42f4cd3c3555eda32aafeeca64012ed323cf0cb3b302206c6cffc10c6513/pymupdf_lite-2.2-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:4892c447783deadaea561dde4da13ed1a5f3f85230bee982edd44a5b230905e9", size = 26102540, upload-time = "2026-11-25T23:20:15.237Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/fd/51316193dd4a1beaeaf587fc422c9d44863ed73864a5973f53ecfd1396c2/pymupdf_lite-2.2-cp311-abi3-win32.whl", hash = "sha256:562e1d44493d3d26f077691080e46648fc561916792d1c2f22af3666d8a24bbc", size = 18610188, upload-time = "2026-11-25T23:20:18.236Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/9a/b7982b90e85e80a015b859d9d58d70b01856284029ad7b8d35aa1602e2ae/pymupdf_lite-2.2-cp311-abi3-win_amd64.whl", hash = "sha256:340648f341eb621a98d343897c0cafea13f0653122da386d9f3b9dafae290dd2", size = 19914579, upload-time = "2026-11-25T23:20:21.649Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/e5/1f6fa15d566f9ea366428e555630cc97f8e85a6c25455814f70f12cbdc74/pymupdf_lite-2.2-cp311-abi3-win_arm64.whl", hash = "sha256:65000e824b8e51e58ae664d798deef0d128bff356544582e5b7cbf79b52c0be4", size = 19835827, upload-time = "2026-11-25T23:20:25.307Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/56/fe8efbacb198d3e9dbe47bff61705a7aae5704a3f4fb591dfcfe274f6958/pymupdf_lite-2.2-cp313-abi3-pyemscripten_2025_0_wasm32.whl", hash = "sha256:54d1403ad0efc10dc20e82ff065bd6c510839cfc619c8dc4b567221c43330d69", size = 18474034, upload-time = "2026-11-25T23:20:28.589Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/e3/e538060b8ee7bbaf7dee5e7f3a5e1b485ac89cf53875e7db28d34cb546b7/pymupdf_lite-2.2-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:23719643192d282227df88934d2085d6cd79d52007ed0793ecce62347520667c", size = 25915926, upload-time = "2026-11-25T23:20:31.873Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/d7/576f7365d2a40562ec21cebe93fe3526f0e44067c1ec8747f7e3f2a39626/pymupdf_lite-2.2-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:1a4cd00cb64274731793e8366a1802b459250458ee175b1b6d6e42208bb73d10", size = 25920140, upload-time = "2026-11-25T23:20:35.18Z" },
 ]
 
 [[package]]

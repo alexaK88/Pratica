@@ -4,7 +4,10 @@ import type {
     TaskStatus
 } from "../types/case";
 
-import type { CaseRefine } from "../types/case";
+import type { CaseRefine, ProcedureType } from "../types/case";
+import type {
+    SourceDiscoveryResult,
+} from "../types/discovery";
 
 const API_BASE = "/api";
 
@@ -110,6 +113,45 @@ export function refineCase(
                 "Content-Type": "application/json",
             },
             body: JSON.stringify(data),
+        },
+    );
+}
+
+export function analyzeDocument(
+    caseId: string,
+    file: File,
+    consent: boolean,
+): Promise<AdministrativeCase> {
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("consent", String(consent));
+
+    return request<AdministrativeCase>(
+        `/cases/${encodeURIComponent(caseId)}/documents`,
+        {
+            method: "POST",
+            body: formData,
+        },
+    );
+}
+
+export function discoverSources(
+    procedure: ProcedureType,
+    municipality: string,
+    signal?: AbortSignal,
+): Promise<SourceDiscoveryResult[]> {
+
+    const params = new URLSearchParams({
+        municipality,
+    });
+
+    return request<SourceDiscoveryResult[]>(
+        `/knowledge/${encodeURIComponent(procedure)}/discover?${params}`,
+        {
+            method: "GET",
+            signal,
         },
     );
 }

@@ -4,9 +4,20 @@ from fastapi import APIRouter, HTTPException
 from backend.core.models import (
     AdministrativeCase,
     CaseCreate,
+    TaskUpdate
+)
+
+from backend.core.models import CaseRefine
+
+from backend.services.refinement_service import (
+    RefinementConflictError,
 )
 
 from backend.services.case_service import case_service
+from backend.services.task_service import (
+    TaskNotFoundError,
+    TaskConflictError
+)
 from google.genai.errors import APIError
 from httpx import RequestError
 
@@ -117,6 +128,106 @@ def get_case(case_id: str):
         raise HTTPException(
             status_code=404,
             detail="Case not found",
+        )
+
+    return case
+
+@router.patch(
+    "/{case_id}/tasks/{task_id}",
+    response_model=AdministrativeCase,
+)
+def update_task(
+    case_id: str,
+    task_id: str,
+    request: TaskUpdate,
+):
+
+    try:
+
+        case = case_service.update_task(
+            case_id=case_id,
+            task_id=task_id,
+            status=request.status,
+        )
+
+    except TaskNotFoundError as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error),
+        ) from error
+
+    except TaskConflictError as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error),
+        ) from error
+
+    if case is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found.",
+        )
+
+    return case
+
+@router.post(
+    "/{case_id}/refine",
+    response_model=AdministrativeCase,
+)
+def refine_case(
+    case_id: str,
+    request: CaseRefine,
+):
+
+    if not settings.gemini_api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is not configured.",
+        )
+
+    try:
+        case = case_service.refine_case(
+            case_id=case_id,
+            request=request,
+        )
+
+    except RefinementConflictError as error:
+        raise HTTPException(
+            status_code=409,
+            detail=str(error),
+        ) from error
+
+    except APIError as error:
+        if error.code == 429:
+            raise HTTPException(
+                status_code=429,
+                detail="AI usage limit reached.",
+            ) from error
+
+        raise HTTPException(
+            status_code=502,
+            detail="The AI provider could not refine the case.",
+        ) from error
+
+    except (RequestError, TimeoutError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to connect to the AI provider.",
+        ) from error
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to generate a valid refinement.",
+        ) from error
+
+    if case is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found.",
         )
 
     return case

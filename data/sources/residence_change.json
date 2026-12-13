@@ -1,0 +1,60 @@
+[
+  {
+    "id": "residence-national-anpr",
+    "title": "Online residence change through ANPR",
+    "authority": "Ministero dell'Interno",
+    "url": "https://www.interno.gov.it/it/notizie/attivo-servizio-line-cambio-residenza-sul-portale-anagrafe-nazionale-popolazione-residente",
+    "scope": "national",
+    "municipality": null,
+    "procedure": "residence_change",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "ANPR provides an online residence-change service.",
+      "Eligible users may submit residence-change requests to the competent municipality."
+    ],
+    "limitations": [
+      "Eligibility for the online service must be established.",
+      "First-time registration from abroad may require a different procedure.",
+      "The original service announcement dates from 2022."
+    ]
+  },
+  {
+    "id": "residence-pavia-service",
+    "title": "Cambiare la residenza",
+    "authority": "Comune di Pavia",
+    "url": "https://www.comune.pavia.it/servizi/cambiare-residenza",
+    "scope": "local",
+    "municipality": "Pavia",
+    "procedure": "residence_change",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "The municipality publishes instructions for residence-change applications.",
+      "The municipal service page provides access to ANPR.",
+      "The municipality lists documents that may be relevant to the application."
+    ],
+    "limitations": [
+      "The applicable supporting documents depend on individual circumstances.",
+      "Office access instructions must be checked against current municipal notices."
+    ]
+  },
+  {
+    "id": "residence-pavia-appointments",
+    "title": "Cambio di modalità di accesso agli sportelli anagrafici",
+    "authority": "Comune di Pavia",
+    "url": "https://www.comune.pavia.it/novita/avvisi/cambio-modalita-accesso-agli-sportelli-anagrafici",
+    "scope": "local",
+    "municipality": "Pavia",
+    "procedure": "residence_change",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "The notice announces appointment-only access for specified registry services from 4 May 2026, including residence transfers."
+    ],
+    "limitations": [
+      "The notice has an expiry date of 31 December 2026.",
+      "Verify that the arrangement remains in force before visiting the office."
+    ]
+  }
+]

@@ -21,5 +21,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    geoapify_api_key: str = ""
+
+    demo_mode: bool = False
+    demo_session_secret: str = ""
+    demo_secure_cookie: bool = True
+    demo_password: str = ""
+    demo_ai_budget: int = 40
+    demo_session_ai_budget: int = 12
+
 
 settings = Settings()

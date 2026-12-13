@@ -1,0 +1,44 @@
+[
+  {
+    "id": "permit-national-procedure",
+    "title": "La Procedura",
+    "authority": "Portale Immigrazione",
+    "url": "https://www.portaleimmigrazione.it/ITA/nuovaProcedura.html",
+    "scope": "national",
+    "municipality": null,
+    "procedure": "residence_permit_renewal",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "The renewal procedure depends on the type of residence permit.",
+      "The portal describes renewal requests submitted through eligible Sportello Amico post offices.",
+      "The portal provides instructions for completing the postal application kit.",
+      "Applicants may receive assistance from authorized municipalities and patronati."
+    ],
+    "limitations": [
+      "The correct application channel depends on the permit category.",
+      "The complete requirements must be verified for the individual applicant.",
+      "Local appointment arrangements may vary."
+    ]
+  },
+  {
+    "id": "permit-student-requirements",
+    "title": "Codice 24 - Permesso di Soggiorno per Motivi di Studio",
+    "authority": "Portale Immigrazione",
+    "url": "https://www.portaleimmigrazione.it/ITA/soggMotiviStudio39.html",
+    "scope": "national",
+    "municipality": null,
+    "procedure": "residence_permit_renewal",
+    "checked_on": "2026-12-12",
+    "evidence_status": "indexed",
+    "facts": [
+      "The portal publishes requirements for residence permits issued for study purposes.",
+      "Its indexed guidance distinguishes academic progress requirements for first and subsequent renewals."
+    ],
+    "limitations": [
+      "This source applies specifically to study permits, not all residence permits.",
+      "The complete source could not be retrieved during curation.",
+      "Exceptions and individual circumstances must be considered."
+    ]
+  }
+]
