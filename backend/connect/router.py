@@ -32,7 +32,7 @@ class Action(Strict):
     review: str = Field(default='',max_length=2000)
 
 
-def create_router(db_path, list_cases, get_case, enabled, owner_context):
+def create_router(db_path, list_cases, get_case, enabled, owner_context, spa=False):
     router = APIRouter()
     store = ConnectStore(db_path)
 
@@ -70,6 +70,9 @@ def create_router(db_path, list_cases, get_case, enabled, owner_context):
 
     @router.get('/connect', include_in_schema=False)
     def page(uid=Depends(owner)):
+        from fastapi.responses import RedirectResponse
+        if spa:
+            return RedirectResponse("/professional", status_code=307)
         return FileResponse(STATIC/'index.html', headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.openstreetmap.org; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
 
     @router.get('/connect/app.js',include_in_schema=False)
@@ -140,4 +143,4 @@ def install_connect(app):
     from backend.core.session_context import current_owner
     from backend.storage.database import get_case, list_cases
     db_path=Path(__file__).resolve().parents[2]/'data'/'connect.sqlite3'
-    app.include_router(create_router(db_path,list_cases,get_case,lambda:settings.demo_mode,current_owner.get))
+    app.include_router(create_router(db_path,list_cases,get_case,lambda:settings.demo_mode,current_owner.get, spa=(STATIC.parents[2] / "frontend" / "dist" / "index.html").is_file()))

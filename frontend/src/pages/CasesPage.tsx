@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { FolderOpen, Plus, ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import {useEffect, useState} from "react";
+import {FolderOpen, Plus, ChevronRight} from "lucide-react";
+import {Link} from "react-router-dom";
 
-import { getCases } from "../services/api";
-import type { AdministrativeCase } from "../types/case";
+import {getCases} from "../services/api";
+import type {AdministrativeCase} from "../types/case";
 
 export default function CasesPage() {
 
@@ -49,7 +49,7 @@ export default function CasesPage() {
                                bg-pratica-primary text-white
                                rounded-lg px-4 py-3 text-sm"
                 >
-                    <Plus size={18} />
+                    <Plus size={18}/>
                     New procedure
                 </Link>
 

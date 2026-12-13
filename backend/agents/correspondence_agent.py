@@ -1,7 +1,7 @@
 import json
 
-from google import genai
 from google.genai import types
+from backend.autopilot.gateway import session
 
 from backend.core.config import settings
 
@@ -60,12 +60,7 @@ class CorrespondenceAgent:
             ],
         }
 
-        with genai.Client(
-            api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(
-                timeout=60_000,
-            ),
-        ) as client:
+        with session("correspondence") as client:
 
             response = client.models.generate_content(
                 model=settings.gemini_model,

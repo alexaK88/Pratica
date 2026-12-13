@@ -47,7 +47,7 @@ class CaseService:
         case: AdministrativeCase,
     ) -> AdministrativeCase:
 
-        if case.status != CaseStatus.CREATED:
+        if case.navigator_profile is not None or case.status != CaseStatus.CREATED:
             return case
 
         knowledge, plan = pratica_agent.analyze(case)
@@ -69,12 +69,14 @@ class CaseService:
 
         return database.update_case(
             case_id=case_id,
-            updater=lambda case: task_service.update_status(
-                case=case,
-                task_id=task_id,
-                status=status,
-            ),
+            updater=lambda case: self._update_legacy_task(case, task_id, status),
         )
+
+    def _update_legacy_task(self, case, task_id, status):
+        if case.navigator_profile is not None:
+            from backend.services.task_service import TaskConflictError
+            raise TaskConflictError('Use the Navigator workspace to update this task.')
+        return task_service.update_status(case=case, task_id=task_id, status=status)
 
     def refine_case(
         self,
@@ -86,6 +88,9 @@ class CaseService:
 
         if case is None:
             return None
+
+        if case.navigator_profile is not None:
+            raise RefinementConflictError('Use the Navigator workspace to refine this case.')
 
         working_case = prepare_refinement(
             case=case,

@@ -3,6 +3,7 @@ import os
 import threading
 import time
 import httpx
+from backend.core.config import settings
 from .directory import maps_url
 
 CATEGORIES = {'post':'service.post.office', 'questura':'office.government.migration,service.police', 'registry':'office.government.public_service,tourism.sights.city_hall', 'lawyer':'office.lawyer', 'community':'office.non_profit,office.charity'}
@@ -13,7 +14,7 @@ _calls = 0
 
 def live_places(city: str, kind: str):
     global _calls
-    key = os.getenv('GEOAPIFY_API_KEY', '').strip()
+    key = (os.getenv('GEOAPIFY_API_KEY', '') or settings.geoapify_api_key).strip()
     if not key or kind not in CATEGORIES:
         return {'status':'unavailable', 'places':[], 'message':'Use map search and official directories. In-app listings require a configured Geoapify key and supported category.'}
     ck = (city.casefold(), kind)

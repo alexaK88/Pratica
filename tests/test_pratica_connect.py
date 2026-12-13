@@ -124,7 +124,9 @@ def test_local_directory_and_no_key_fallback(app, monkeypatch):
         assert by_id['print']['local_listings'] and by_id['post']['local_listings']
         assert 'source_url' in by_id['registry']['local_listings'][0]
         other=c.get('/api/connect/services',params={'city':'Torino','procedure':'hospitality'}).json()
-        assert all(not x['local_listings'] for x in other)
+        assert any(x['local_listings'] for x in other)
+        assert all('Pavia' not in p['address'] for x in other for p in x['local_listings'])
+        assert not next(x for x in other if x['id']=='questura')['local_listings']
         assert c.get('/api/connect/places',params={'city':'Pavia','category':'post'}).json()['status']=='unavailable'
 
 

@@ -27,14 +27,14 @@ import type {
 import ClarificationPanel from
         "../components/cases/ClarificationPanel";
 
-import type { ClarificationAnswer } from "../types/case";
+import type {ClarificationAnswer} from "../types/case";
 
 import TaskCard from "../components/cases/TaskCard";
 
 import DocumentPanel from
         "../components/cases/DocumentPanel";
 
-import { analyzeDocument } from "../services/api";
+import {analyzeDocument} from "../services/api";
 
 const PROCEDURE_TITLES: Record<ProcedureType, string> = {
     unknown: "Administrative case",
@@ -42,7 +42,7 @@ const PROCEDURE_TITLES: Record<ProcedureType, string> = {
     residence_permit_renewal: "Residence permit renewal",
     residence_change: "Change of residence",
 };
-import SourceDiscoveryPanel from "../components/cases/SourceDiscoveryPanel";
+
 
 export default function CaseDetailPage() {
     const {caseId} = useParams<{ caseId: string }>();
@@ -460,18 +460,6 @@ export default function CaseDetailPage() {
 
             </section>
 
-            {item.status !== "created" &&
-                item.procedure !== "unknown" && (
-
-                    <SourceDiscoveryPanel
-                        key={`${item.id}:${item.procedure}:${item.municipality}`}
-                        procedure={item.procedure}
-                        municipality={item.municipality}
-                        sources={item.sources}
-                    />
-
-                )}
-
             {/* Administrative roadmap */}
 
             <section className="mt-6 bg-white rounded-xl p-6
@@ -566,8 +554,8 @@ export default function CaseDetailPage() {
                                 sources={item.sources}
                                 loading={updatingTaskId === task.id}
                                 disabled={
-                                documentAnalyzing ||
-                                refining ||
+                                    documentAnalyzing ||
+                                    refining ||
                                     updatingTaskId !== null ||
                                     item.status === "created" ||
                                     item.status === "ready_for_submission" ||

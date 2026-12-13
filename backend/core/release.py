@@ -1,0 +1,3 @@
+VERSION = '2.4.0'
+RELEASE = 'Learn'
+RELEASE_ID = 'learn-20261213.1'

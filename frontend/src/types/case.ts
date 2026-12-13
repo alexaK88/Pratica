@@ -1,3 +1,4 @@
+import type { Profile } from "./navigator";
 import type { DocumentReport } from "./document";
 
 export type ProcedureType =
@@ -54,6 +55,7 @@ export interface AdministrativeCase {
     analysis_notes: string[];
     clarification_history: ClarificationAnswer[];
     documents: DocumentReport[];
+    navigator_profile?: Profile | null;
 }
 
 export interface CaseCreate {

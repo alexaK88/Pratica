@@ -21,6 +21,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    geoapify_api_key: str = ""
+
     demo_mode: bool = False
     demo_session_secret: str = ""
     demo_secure_cookie: bool = True

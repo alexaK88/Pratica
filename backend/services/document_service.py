@@ -85,6 +85,14 @@ def validate_analysis(
             "Too many extracted document fields."
         )
 
+    for action in analysis.requested_actions:
+        if not 1 <= action.page <= page_count:
+            raise ValueError("Invalid requested action page reference.")
+
+    for match in analysis.evidence_matches:
+        if not 1 <= match.page <= page_count:
+            raise ValueError('Invalid evidence match page reference.')
+
     for field in analysis.fields:
 
         if not 1 <= field.page <= page_count:
@@ -130,6 +138,21 @@ class DocumentService:
             analysis=analysis,
             page_count=page_count,
         )
+
+        if case.navigator_profile:
+            from backend.navigator.plans import build_plan
+            from backend.navigator.compiler import evidence_fingerprint
+            profile=case.navigator_profile
+            plan=build_plan(profile.goal,**profile.answers.model_dump())
+            targets={d['id']:d for d in plan['documents']}
+            valid=[]; seen=set()
+            for match in analysis.evidence_matches:
+                if match.evidence_id in targets and match.evidence_id not in seen:
+                    match.requirement_fingerprint=evidence_fingerprint(plan,targets[match.evidence_id])
+                    valid.append(match);seen.add(match.evidence_id)
+            analysis.evidence_matches=valid
+        else:
+            analysis.evidence_matches=[]
 
         report = DocumentReport(
             page_count=page_count,

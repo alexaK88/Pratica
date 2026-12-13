@@ -3,6 +3,7 @@ from enum import StrEnum
 from uuid import uuid4
 
 from backend.core.document_models import DocumentReport
+from backend.core.navigator_models import NavigatorProfile
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
@@ -123,6 +124,8 @@ class AdministrativeCase(BaseModel):
     documents: list[DocumentReport] = Field(
         default_factory=list
     )
+
+    navigator_profile: NavigatorProfile | None = None
 
 class TaskUpdate(BaseModel):
     status: TaskStatus

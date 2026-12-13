@@ -75,3 +75,26 @@ def update_case(case_id: str, updater: _OwnedCallable[[AdministrativeCase], Admi
         connection.execute('UPDATE cases SET payload=? WHERE id=? AND owner_id=?',
                            (case.model_dump_json(), case_id, owner_id))
         return case
+
+
+def create_linked_case(parent_id: str, builder):
+    """Atomically create an owned child and update the owned parent.
+
+    Builder receives the parent and a transaction-local ownership-filtered lookup.
+    Returning an existing linked child is supported and does not rewrite either case.
+    """
+    with _owned_closing(_owned_sqlite.connect(DB_PATH)) as connection, connection:
+        connection.execute('BEGIN IMMEDIATE')
+        owner_id = current_owner.get()
+        def lookup(case_id):
+            row=connection.execute('SELECT payload FROM cases WHERE id=? AND owner_id=?',(case_id,owner_id)).fetchone()
+            return AdministrativeCase.model_validate_json(row[0]) if row else None
+        parent=lookup(parent_id)
+        if parent is None: return None
+        child, created=builder(parent,lookup)
+        if created:
+            now=_owned_datetime.now(_owned_timezone.utc)
+            child.updated_at=parent.updated_at=now
+            connection.execute('INSERT INTO cases(id,payload,owner_id) VALUES (?,?,?)',(child.id,child.model_dump_json(),owner_id))
+            connection.execute('UPDATE cases SET payload=? WHERE id=? AND owner_id=?',(parent.model_dump_json(),parent.id,owner_id))
+        return parent,child

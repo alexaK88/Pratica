@@ -51,6 +51,9 @@ def install_demo_protection(app: FastAPI) -> None:
         discovery = ((path.startswith('/api/knowledge/') and path.endswith('/discover'))
                      or path == '/api/connect/places')
         if write:
+            content_length = request.headers.get('Content-Length')
+            if content_length and (not content_length.isdecimal() or int(content_length) > 6 * 1024 * 1024):
+                return reject(413,'Request exceeds demo upload limit.')
             origin = request.headers.get('Origin')
             if origin and urlsplit(origin).netloc.casefold() != request.headers.get('host','').casefold():
                 return reject(403,'Cross-origin write rejected.')
@@ -60,6 +63,10 @@ def install_demo_protection(app: FastAPI) -> None:
             total_writes += 1
             writes[uid] += 1
         cost = 0
+        if request.method == 'POST' and (path == '/api/navigator/inbox/inspect' or (path.startswith('/api/autopilot/') and path.endswith('/inspect'))):
+            cost = 1
+        if request.method == 'POST' and path.startswith('/api/navigator/workspaces/') and path.endswith('/learn'):
+            cost = 1
         if request.method == 'POST' and path.startswith('/api/cases/'):
             operation = path.rsplit('/',1)[-1]
             cost = 2 if operation == 'analyze' else int(operation in {'refine','documents','correspondence'})

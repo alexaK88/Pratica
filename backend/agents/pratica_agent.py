@@ -3,6 +3,7 @@ import logging
 
 from google import genai
 from google.genai import types
+from backend.autopilot.gateway import session
 
 from backend.core.agent_models import AgentPlan
 from backend.core.config import settings
@@ -51,12 +52,7 @@ class PraticaAgent:
                 "Gemini API key is not configured."
             )
 
-        with genai.Client(
-            api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(
-                timeout=60_000,
-            ),
-        ) as client:
+        with session("legacy_analyze") as client:
 
             user_context = {
                 "situation": case.situation,
@@ -258,12 +254,7 @@ class PraticaAgent:
             ],
         }
 
-        with genai.Client(
-            api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(
-                timeout=60_000,
-            ),
-        ) as client:
+        with session("legacy_refine") as client:
 
             plan = self._generate_plan(
                 client=client,

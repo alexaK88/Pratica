@@ -1,8 +1,8 @@
 import json
 import logging
 
-from google import genai
 from google.genai import types
+from backend.autopilot.gateway import session
 
 from backend.core.config import settings
 
@@ -39,12 +39,13 @@ class DocumentAgent:
             "requested_language": case.language,
         }
 
-        with genai.Client(
-            api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(
-                timeout=60_000,
-            ),
-        ) as client:
+        if case.navigator_profile:
+            from backend.navigator.plans import build_plan
+            profile=case.navigator_profile
+            plan=build_plan(profile.goal,**profile.answers.model_dump())
+            context['candidate_evidence']=[{'id':d['id'],'title':d['title'],'detail':d['detail']} for d in plan['documents']]
+
+        with session("document_analysis") as client:
 
             response = client.models.generate_content(
                 model=settings.gemini_model,
